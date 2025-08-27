@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Тестовая страница</title>
+  <style>
+    #bigCanvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+    }
+    
+    #controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: rgba(255, 255, 255, 0.8);
+      padding: 10px;
+      border-radius: 5px;
+    }
+    
+    #controls input {
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="controls">
+    <h2>Ввод значений</h2>
+    <label for="m">m:</label>
+    <input type="number" id="m" value="0"><br>
+    <label for="n1">n1:</label>
+    <input type="number" id="n1" value="0"><br>
+    <label for="n2">n2:</label>
+    <input type="number" id="n2" value="0"><br>
+    <label for="n3">n3:</label>
+    <input type="number" id="n3" value="0"><br>
+    <button onclick="updateFigure()">Обновить фигуру</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r124/controls/OrbitControls.min.js"></script>
+  <script>
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 5;
+    
+    var renderer = new THREE.WebGLRenderer();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+    
+    var m = 0, n1 = 0, n2 = 0, n3 = 0;
+    var a = 1, b = 1;
+    
+    var theta = 0; // Инициализация переменной для угла вращения
+    var rotationSpeed = 0.005; // Скорость вращения по умолчанию
+    var rotationDirection = 1; // Направление вращения
+    
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    
+    function updateFigure() {
+      m = parseFloat(document.getElementById("m").value);
+      n1 = parseFloat(document.getElementById("n1").value);
+      n2 = parseFloat(document.getElementById("n2").value);
+      n3 = parseFloat(document.getElementById("n3").value);
+      
+      var step = 0.1;
+      var phi = 0;
+      var geometry = new THREE.BufferGeometry(); // Используем BufferGeometry
+      
+      var vertices = []; // Создаем массив для вершин
+      while (phi <= Math.PI) {
+        var theta = 0;
+        while (theta <= 2 * Math.PI) {
+          var r = Math.pow(Math.pow(Math.abs((Math.cos(m * theta / 4)) / a), n2) + Math.pow(Math.abs((Math.sin(m * theta / 4)) / b), n3), -1 / n1);
+          var x = r * Math.sin(phi) * Math.cos(theta);
+          var y = r * Math.sin(phi) * Math.sin(theta);
+          var z = r * Math.cos(phi);
+    
+          vertices.push(x, y, z); // Добавляем вершину в массив
+          theta += step;
+        }
+        phi += step;
+      }
+    
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3)); // Устанавливаем атрибут позиции
+      
+      var material = new THREE.MeshPhongMaterial({ color: 0x888888 }); // Создаем материал
+      var textureLoader = new THREE.TextureLoader();
+      var texture = textureLoader.load('https://threejs.org/examples/textures/uv_grid_opengl.jpg');
+      material.map = texture; // Устанавливаем текстуру
+      
+      var mesh = new THREE.Mesh(geometry, material); // Создаем объект
+      
+      // Удаляем предыдущую фигуру перед добавлением новой
+      scene.remove(scene.children[0]);
+      
+      scene.add(mesh);
+    }
+    
+    function animateFigureRotation() {
+      requestAnimationFrame(animateFigureRotation);
+      
+      scene.children[0].rotation.y += rotationSpeed * rotationDirection;
+      
+      controls.update(); // Обновляем управление камерой
+      
+      renderer.render(scene, camera);
+    }
+    
+    // Запуск анимации вращения фигуры
+    animateFigureRotation();
+  </script>
+</body>
+
+</html>
